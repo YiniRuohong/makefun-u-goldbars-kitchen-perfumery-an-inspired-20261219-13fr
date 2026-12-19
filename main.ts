@@ -1,13 +1,16 @@
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { SENTENCE } from "./sentence.ts";
 
+export const ENTRY_LIMIT = 199;
+export const DEFAULT_OUTPUT = "/output/entry.txt";
+
 export function validateEntry(text: string): string {
   const length = text.length;
-  if (length < 1 || length > 199) {
-    throw new Error(`entry must be 1-199 characters, got ${length}`);
+  if (length < 1 || length > ENTRY_LIMIT) {
+    throw new Error(`entry must be 1-${ENTRY_LIMIT} characters, got ${length}`);
   }
   if (text !== text.trimEnd()) {
     throw new Error("entry must not end with whitespace");
@@ -15,21 +18,17 @@ export function validateEntry(text: string): string {
   return text;
 }
 
-function writeEntry(entry: string): string {
-  const outPath = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
-  mkdirSync(dirname(outPath), { recursive: true });
-  writeFileSync(outPath, entry, "utf8");
-  return outPath;
+export function writeEntry(entry: string): string {
+  const target = resolve(process.env.MAKEFUN_OUTPUT ?? DEFAULT_OUTPUT);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, entry, "utf8");
+  return target;
 }
 
 function main(): void {
   const entry = validateEntry(SENTENCE);
-  if (entry.length < 1 || entry.length > 199 || entry !== entry.trimEnd()) {
-    throw new Error("sentence assertion failed");
-  }
-  const outPath = writeEntry(entry);
-  console.log(`wrote ${outPath}`);
-  console.log(entry);
+  const target = writeEntry(entry);
+  console.log(`wrote ${target}`);
   console.log(`length: ${entry.length}`);
 }
 
